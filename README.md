@@ -62,6 +62,7 @@ They also select only the GA4 fields needed for the exercise. Before running a q
 - [sql/03_build_event_clean.sql](sql/03_build_event_clean.sql) — create a cleaned event-level table.
 - [sql/04_build_users.sql](sql/04_build_users.sql) — create one row per pseudonymous user.
 - [sql/05_build_sessions.sql](sql/05_build_sessions.sql) — create one row per user session.
+- [sql/06_purchase_funnel.sql](sql/06_purchase_funnel.sql) — count ordered purchase-funnel steps by first-touch device and source.
 
 ## First BigQuery exercise
 
@@ -131,3 +132,7 @@ The session table contains one row per user and `ga_session_id`:
 - Purchase revenue
 
 Users and sessions are identified only by pseudonymous GA4 values. Live query results require a Google Cloud account with BigQuery dataset creation and query permissions.
+
+## Purchase funnel
+
+After the event and user tables exist, run `sql/06_purchase_funnel.sql`. It creates `cohortiq.funnel_by_channel_device` with one row per first-touch device/source/medium segment. Each user is counted at most once at each step, and a step counts only when its event timestamp is strictly later than the previous step; events with tied timestamps are not treated as ordered. The funnel is user-level and can span sessions; attribution fields are first-touch values. The script asserts that counts do not increase at later steps.
