@@ -2,7 +2,7 @@
 
 CohortIQ is a step-by-step product analytics project using the public Google Analytics 4 ecommerce sample data in BigQuery.
 
-This repository currently contains the **Day 1 setup and data exploration stage**.
+This repository is being built stage by stage. It now contains the setup, data exploration, user-level tables, and session-level tables.
 
 ## Day 1 objective
 
@@ -57,6 +57,9 @@ They also select only the GA4 fields needed for the exercise. Before running a q
 - [sql/00_source_profile.sql](sql/00_source_profile.sql) — profile events and users.
 - [sql/01_schema_and_nested_fields.sql](sql/01_schema_and_nested_fields.sql) — inspect nested `event_params` fields with `UNNEST`.
 - [sql/02_cost_aware_profile.sql](sql/02_cost_aware_profile.sql) — compare low-cost source inspection queries.
+- [sql/03_build_event_clean.sql](sql/03_build_event_clean.sql) — create a cleaned event-level table.
+- [sql/04_build_users.sql](sql/04_build_users.sql) — create one row per pseudonymous user.
+- [sql/05_build_sessions.sql](sql/05_build_sessions.sql) — create one row per user session.
 
 ## First BigQuery exercise
 
@@ -76,4 +79,53 @@ Then run `sql/01_schema_and_nested_fields.sql` to understand repeated/nested fie
 
 ## Day 1 status
 
-The repository setup and exploration SQL are complete. Live query results require a Google Cloud account with BigQuery dataset creation and query permissions.
+The repository setup and exploration SQL are complete.
+
+## Day 2 objective
+
+Build reusable event, user, and session tables from the raw GA4 event dataset.
+
+## Event cleaning
+
+The cleaned event table keeps only fields needed for product analysis:
+
+- Event date and timestamp
+- User pseudonymous ID
+- GA4 session ID
+- Event name
+- Device category
+- First-touch source and medium
+- Transaction ID
+- Purchase revenue in USD
+
+The SQL reads the repeated `event_params` array with scalar subqueries and `UNNEST` only where needed.
+
+## User-level table
+
+The user table contains one row per `user_pseudo_id`:
+
+- First seen date
+- Last seen date
+- Event count
+- Distinct session count
+- First-touch device
+- First-touch source and medium
+- Purchase count
+- Observed revenue
+- First purchase date
+
+## Session-level table
+
+The session table contains one row per user and `ga_session_id`:
+
+- Session date
+- Start and end timestamps
+- Session duration
+- Event count
+- Engagement time
+- Device category
+- First-touch source and medium
+- Purchases
+- Purchase revenue
+
+Users and sessions are identified only by pseudonymous GA4 values. Live query results require a Google Cloud account with BigQuery dataset creation and query permissions.
