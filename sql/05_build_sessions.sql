@@ -1,4 +1,4 @@
-CREATE OR REPLACE TABLE `{{PROJECT_ID}}.{{DATASET}}.sessions`
+CREATE OR REPLACE TABLE `composed-anvil-501519-n9.cohortiq.sessions`
 PARTITION BY session_date
 CLUSTER BY user_pseudo_id, ga_session_id
 AS
@@ -15,7 +15,7 @@ WITH session_events AS (
     device_category,
     first_touch_source,
     first_touch_medium
-  FROM `{{PROJECT_ID}}.{{DATASET}}.events_clean`
+  FROM `composed-anvil-501519-n9.cohortiq.events_clean`
   WHERE ga_session_id IS NOT NULL
 ),
 purchase_transactions AS (
@@ -58,20 +58,17 @@ SELECT
   COUNT(*) AS event_count,
   SUM(COALESCE(e.engagement_time_msec, 0)) AS engagement_time_msec,
   ARRAY_AGG(
-    e.device_category
-    IGNORE NULLS
+    e.device_category IGNORE NULLS
     ORDER BY e.event_timestamp
     LIMIT 1
   )[SAFE_OFFSET(0)] AS device_category,
   ARRAY_AGG(
-    e.first_touch_source
-    IGNORE NULLS
+    e.first_touch_source IGNORE NULLS
     ORDER BY e.event_timestamp
     LIMIT 1
   )[SAFE_OFFSET(0)] AS first_touch_source,
   ARRAY_AGG(
-    e.first_touch_medium
-    IGNORE NULLS
+    e.first_touch_medium IGNORE NULLS
     ORDER BY e.event_timestamp
     LIMIT 1
   )[SAFE_OFFSET(0)] AS first_touch_medium,

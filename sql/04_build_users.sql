@@ -1,4 +1,4 @@
-CREATE OR REPLACE TABLE `{{PROJECT_ID}}.{{DATASET}}.users`
+CREATE OR REPLACE TABLE `composed-anvil-501519-n9.cohortiq.users`
 PARTITION BY first_seen_date
 CLUSTER BY first_touch_source, first_touch_medium
 AS
@@ -18,7 +18,7 @@ WITH purchase_transactions AS (
         )
       ORDER BY event_timestamp
     ) AS transaction_rank
-  FROM `{{PROJECT_ID}}.{{DATASET}}.events_clean`
+  FROM `composed-anvil-501519-n9.cohortiq.events_clean`
   WHERE event_name = 'purchase'
 ),
 purchase_totals AS (
@@ -48,7 +48,7 @@ user_events AS (
       ORDER BY event_timestamp
       LIMIT 1
     )[OFFSET(0)] AS first_touch
-  FROM `{{PROJECT_ID}}.{{DATASET}}.events_clean`
+  FROM `composed-anvil-501519-n9.cohortiq.events_clean`
   GROUP BY user_pseudo_id
 )
 SELECT

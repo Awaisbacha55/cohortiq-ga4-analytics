@@ -1,6 +1,4 @@
--- Replace the project and dataset placeholders before running.
--- Example: `my-project.cohortiq.events_clean`
-CREATE OR REPLACE TABLE `{{PROJECT_ID}}.{{DATASET}}.events_clean`
+CREATE OR REPLACE TABLE `composed-anvil-501519-n9.cohortiq.events_clean`
 PARTITION BY event_date
 CLUSTER BY user_pseudo_id, ga_session_id
 AS

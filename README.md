@@ -35,6 +35,8 @@ The project name and project ID are different. SQL queries should use the **proj
 `composed-anvil-501519-n9.cohortiq`
 ```
 
+The Day 2 table-building SQL is configured for project `composed-anvil-501519-n9` and the US `cohortiq` dataset. If you use another project, change the project ID in all destination and source table references in `sql/03_build_event_clean.sql`, `sql/04_build_users.sql`, and `sql/05_build_sessions.sql`.
+
 Do not upload Google credentials or private keys to this repository.
 
 ## Cost-aware querying
