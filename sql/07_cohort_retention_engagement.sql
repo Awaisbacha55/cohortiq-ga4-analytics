@@ -68,6 +68,21 @@ WITH daily_users AS (
   FROM `composed-anvil-501519-n9.cohortiq.events_clean`
   GROUP BY event_date
 ),
+active_user_days AS (
+  SELECT DISTINCT
+    event_date,
+    user_pseudo_id
+  FROM `composed-anvil-501519-n9.cohortiq.events_clean`
+),
+weekly_users AS (
+  SELECT
+    d.event_date,
+    COUNT(DISTINCT a.user_pseudo_id) AS wau_rolling_7_days
+  FROM daily_users AS d
+  LEFT JOIN active_user_days AS a
+    ON a.event_date BETWEEN DATE_SUB(d.event_date, INTERVAL 6 DAY) AND d.event_date
+  GROUP BY d.event_date
+),
 monthly_users AS (
   SELECT
     DATE_TRUNC(event_date, MONTH) AS month,
@@ -85,11 +100,15 @@ daily_sessions AS (
 SELECT
   d.event_date,
   d.dau,
+  w.wau_rolling_7_days,
+  SAFE_DIVIDE(d.dau, w.wau_rolling_7_days) AS dau_wau_ratio,
   m.mau AS mau_calendar_month,
   SAFE_DIVIDE(d.dau, m.mau) AS dau_mau_ratio,
   COALESCE(s.sessions, 0) AS sessions,
   SAFE_DIVIDE(COALESCE(s.sessions, 0), d.dau) AS sessions_per_active_user
 FROM daily_users AS d
+JOIN weekly_users AS w
+  USING (event_date)
 JOIN monthly_users AS m
   ON DATE_TRUNC(d.event_date, MONTH) = m.month
 LEFT JOIN daily_sessions AS s
@@ -101,6 +120,7 @@ CREATE OR REPLACE TABLE `composed-anvil-501519-n9.cohortiq.engagement_summary` A
 WITH daily AS (
   SELECT
     AVG(dau) AS average_dau,
+    AVG(dau_wau_ratio) AS average_daily_dau_wau_ratio,
     AVG(dau_mau_ratio) AS average_daily_dau_mau_ratio
   FROM `composed-anvil-501519-n9.cohortiq.engagement_daily`
 ),
@@ -145,6 +165,7 @@ SELECT
     FROM `composed-anvil-501519-n9.cohortiq.events_clean`
   ) AS data_end_date,
   d.average_dau,
+  d.average_daily_dau_wau_ratio,
   d.average_daily_dau_mau_ratio,
   SAFE_DIVIDE(s.total_sessions, u.total_users) AS sessions_per_user,
   p.purchasers,

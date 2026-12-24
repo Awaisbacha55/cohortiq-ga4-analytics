@@ -1,0 +1,2 @@
+google-cloud-bigquery[pandas]>=3.25,<4
+plotly>=5.24,<7

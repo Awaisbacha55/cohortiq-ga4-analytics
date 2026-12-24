@@ -1,8 +1,19 @@
 # CohortIQ — GA4 Product Analytics
 
-CohortIQ is a step-by-step product analytics project using the public Google Analytics 4 ecommerce sample data in BigQuery.
+CohortIQ analyzes the public Google Analytics 4 ecommerce sample in BigQuery: user-level purchase funnels, weekly cohort retention, engagement, and observed channel value.
 
-This repository is being built stage by stage. It now contains the setup, data exploration, user-level tables, and session-level tables.
+## Business problem
+
+An ecommerce store can attract many visitors but convert few and retain even fewer. CohortIQ uses event-level behavior to identify purchase-funnel drop-offs, compare return activity across first-visit cohorts, and assess observed purchase revenue by first-touch acquisition channel.
+
+## Key outputs
+
+- Purchase funnel by first-touch device and source/medium.
+- Weekly cohort-retention table for the Looker Studio heatmap.
+- Daily DAU, rolling seven-day WAU, calendar-month MAU, and stickiness ratios.
+- Sessions per user and time to first purchase.
+- Observed revenue per acquired user, purchaser rate, order value, and purchase frequency by channel.
+- Optional pre-purchase paths and a private 28-day inactivity list.
 
 ## Day 1 objective
 
@@ -68,6 +79,9 @@ They also select only the GA4 fields needed for the exercise. Before running a q
 - [docs/looker-studio.md](docs/looker-studio.md) — dashboard and publication setup.
 - [reports/insights_memo.template.md](reports/insights_memo.template.md) — report structure for measured findings and recommendations.
 - [docs/demo-walkthrough.md](docs/demo-walkthrough.md) — two-to-three-minute dashboard demo outline.
+- [docs/run-and-publish.md](docs/run-and-publish.md) — SQL execution order, optional Python exports, and publication steps.
+- [docs/screenshots-checklist.md](docs/screenshots-checklist.md) — authentic evidence screenshot checklist.
+- [scripts/run_pipeline.py](scripts/run_pipeline.py) — optional ordered BigQuery runner, CSV/chart export, and measured memo generator.
 
 ## First BigQuery exercise
 
@@ -147,10 +161,12 @@ After the event and user tables exist, run `sql/06_purchase_funnel.sql`. It crea
 After the user and session tables exist, run `sql/07_cohort_retention_engagement.sql`. It creates:
 
 - `cohortiq.weekly_cohort_retention` — users retained in each Monday-start cohort week.
-- `cohortiq.engagement_daily` — DAU, calendar-month MAU, DAU/MAU, sessions, and sessions per active user.
+- `cohortiq.engagement_daily` — DAU, rolling seven-day WAU, calendar-month MAU, DAU/WAU, DAU/MAU, sessions, and sessions per active user.
 - `cohortiq.engagement_summary` — dataset window, average engagement, sessions per user, purchasers, and time to first purchase.
 
-The cohort table expands each cohort through the latest observed week, with zero values for weeks where no users returned. Recent cohorts naturally have fewer observable weeks. DAU/MAU uses the same calendar-month MAU for every day in that month.
+The cohort table expands each cohort through the latest observed week, with zero values for weeks where no users returned. Recent cohorts naturally have fewer observable weeks. WAU is a rolling seven-day distinct-user count; MAU and DAU/MAU use the calendar month containing each date.
+
+In plain language: each row starts with all users whose first observed event was in the same Monday-start week. Week 0 is that original group; week 1 is the fraction of those users who had any event in the next Monday-start week. Later weeks use the same original cohort size as the denominator.
 
 ## Channel value and dashboard
 
@@ -177,3 +193,24 @@ Before final publication:
 **Public dashboard URL:** Pending BigQuery execution and Looker Studio publication.
 
 **Demo video URL:** Pending dashboard completion.
+
+## Reproduce the analysis
+
+For BigQuery Studio, follow the SQL execution order in [docs/run-and-publish.md](docs/run-and-publish.md) and run one file at a time. The optional Python runner requires local Google Application Default Credentials and BigQuery access; set `GCP_PROJECT_ID` to the project shown above and run `python scripts/run_pipeline.py`. Dependencies are listed in `requirements.txt`.
+
+Python exports, generated charts, and the generated memo are local outputs and are ignored by Git. Review measured results before publishing or explicitly adding a report to the repository.
+
+## Limitations
+
+- The public GA4 sample is anonymized and historical, not a live store feed.
+- `user_pseudo_id` is a browser/device identifier and does not reliably represent a person across devices.
+- Acquisition attribution uses GA4 first-touch source/medium fields.
+- The funnel is user-level, can span sessions, and requires strictly increasing event timestamps.
+- MAU is calendar-month distinct users; DAU/MAU is not a trailing-30-day stickiness calculation.
+- Revenue per acquired user is observed revenue in this sample window, not forecast lifetime value or profit.
+- Recent retention cohorts have less follow-up; small cohorts/channels are noisy.
+- The 28-day churn table is a simple inactivity rule and contains pseudonymous identifiers; keep it private.
+
+## Evidence screenshots
+
+Add real, sanitized screenshots under `screenshots/` after completing the BigQuery and dashboard steps. See [docs/screenshots-checklist.md](docs/screenshots-checklist.md) for suggested filenames and what each image should demonstrate. Do not commit screenshots with credentials, account details, billing information, or pseudonymous user IDs.

@@ -18,6 +18,7 @@ Use this guide after the BigQuery tables for Days 1–5 exist.
 - `engagement_daily`
 - `engagement_summary`
 - `ltv_by_channel`
+- `users` (needed for the total-users scorecard)
 
 ## 3. Suggested pages
 
@@ -26,9 +27,12 @@ Use this guide after the BigQuery tables for Days 1–5 exist.
 - Total users from `users`
 - Purchasers from `engagement_summary`
 - Average DAU
+- Average DAU/rolling-seven-day WAU
 - Average DAU/MAU
 - Sessions per user
 - Average and median days to first purchase
+
+Use the `engagement_summary` source for these scorecards. In `engagement_daily`, set DAU, WAU, DAU/WAU, DAU/MAU, and session-frequency scorecard aggregation to **Average**, not Sum. DAU/WAU uses rolling seven-day WAU; DAU/MAU uses the calendar month's MAU.
 
 ### Purchase funnel
 
@@ -47,8 +51,8 @@ Use this guide after the BigQuery tables for Days 1–5 exist.
 
 ### Engagement
 
-- Time series of `dau` and `mau_calendar_month`.
-- Scorecards for `dau_mau_ratio` and `sessions_per_active_user`.
+- Time series of `dau`, `wau_rolling_7_days`, and `mau_calendar_month`.
+- Scorecards for `dau_wau_ratio`, `dau_mau_ratio`, and `sessions_per_active_user`.
 - Date filter using `event_date`.
 
 ### Channel value
@@ -56,6 +60,8 @@ Use this guide after the BigQuery tables for Days 1–5 exist.
 - Bar chart of `observed_revenue_per_acquired_user` by `acquisition_channel`.
 - Add `acquired_users`, `purchaser_rate`, `average_order_value`, and `purchases_per_purchaser`.
 - Label this as observed sample-window value, not a forecast.
+
+Do not sum the distinct-user `users_*` counts across dates; the funnel table is already aggregated by acquisition segment.
 
 ## 4. Publication
 

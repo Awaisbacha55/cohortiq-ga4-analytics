@@ -3,3 +3,5 @@
 __pycache__/
 *.py[cod]
 .env
+outputs/
+reports/insights_memo.md
