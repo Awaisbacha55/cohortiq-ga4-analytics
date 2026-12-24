@@ -1,13 +1,17 @@
 -- Observed purchase value in the sample window, divided across acquired users.
 CREATE OR REPLACE TABLE `composed-anvil-501519-n9.cohortiq.ltv_by_channel` AS
+WITH normalized_users AS (
+  SELECT
+    COALESCE(NULLIF(first_touch_source, ''), '(not set)') AS first_touch_source,
+    COALESCE(NULLIF(first_touch_medium, ''), '(not set)') AS first_touch_medium,
+    purchases,
+    observed_revenue_usd
+  FROM `composed-anvil-501519-n9.cohortiq.users`
+)
 SELECT
-  COALESCE(NULLIF(first_touch_source, ''), '(not set)') AS first_touch_source,
-  COALESCE(NULLIF(first_touch_medium, ''), '(not set)') AS first_touch_medium,
-  CONCAT(
-    COALESCE(NULLIF(first_touch_source, ''), '(not set)'),
-    ' / ',
-    COALESCE(NULLIF(first_touch_medium, ''), '(not set)')
-  ) AS acquisition_channel,
+  first_touch_source,
+  first_touch_medium,
+  CONCAT(first_touch_source, ' / ', first_touch_medium) AS acquisition_channel,
   COUNT(*) AS acquired_users,
   COUNTIF(purchases > 0) AS purchasers,
   SUM(observed_revenue_usd) AS observed_revenue_usd,
@@ -18,7 +22,7 @@ SELECT
   SAFE_DIVIDE(SUM(purchases), COUNTIF(purchases > 0))
     AS purchases_per_purchaser,
   SAFE_DIVIDE(COUNTIF(purchases > 0), COUNT(*)) AS purchaser_rate
-FROM `composed-anvil-501519-n9.cohortiq.users`
+FROM normalized_users
 GROUP BY first_touch_source, first_touch_medium
 ORDER BY observed_revenue_per_acquired_user DESC;
 
