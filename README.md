@@ -64,6 +64,8 @@ They also select only the GA4 fields needed for the exercise. Before running a q
 - [sql/05_build_sessions.sql](sql/05_build_sessions.sql) — create one row per user session.
 - [sql/06_purchase_funnel.sql](sql/06_purchase_funnel.sql) — count ordered purchase-funnel steps by first-touch device and source.
 - [sql/07_cohort_retention_engagement.sql](sql/07_cohort_retention_engagement.sql) — create weekly cohort retention and engagement tables.
+- [sql/08_ltv_paths_churn.sql](sql/08_ltv_paths_churn.sql) — create channel value, purchase-path, and at-risk-user tables.
+- [docs/looker-studio.md](docs/looker-studio.md) — dashboard and publication setup.
 
 ## First BigQuery exercise
 
@@ -147,3 +149,13 @@ After the user and session tables exist, run `sql/07_cohort_retention_engagement
 - `cohortiq.engagement_summary` — dataset window, average engagement, sessions per user, purchasers, and time to first purchase.
 
 The cohort table expands each cohort through the latest observed week, with zero values for weeks where no users returned. Recent cohorts naturally have fewer observable weeks. DAU/MAU uses the same calendar-month MAU for every day in that month.
+
+## Channel value and dashboard
+
+Run `sql/08_ltv_paths_churn.sql` after the user and event tables exist. It creates:
+
+- `cohortiq.ltv_by_channel` — observed purchase revenue per acquired user, purchaser rate, order value, and purchase frequency.
+- `cohortiq.purchase_paths` — common event sequences before first purchase.
+- `cohortiq.churn_risk_users` — private list for a simple 28-day inactivity rule.
+
+Use [docs/looker-studio.md](docs/looker-studio.md) to build and publish the dashboard. The LTV metric is sample-window observed revenue per acquired user, not a predictive lifetime-value model. The churn table is an inactivity rule, not a predictive model.
