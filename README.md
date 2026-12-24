@@ -63,6 +63,7 @@ They also select only the GA4 fields needed for the exercise. Before running a q
 - [sql/04_build_users.sql](sql/04_build_users.sql) — create one row per pseudonymous user.
 - [sql/05_build_sessions.sql](sql/05_build_sessions.sql) — create one row per user session.
 - [sql/06_purchase_funnel.sql](sql/06_purchase_funnel.sql) — count ordered purchase-funnel steps by first-touch device and source.
+- [sql/07_cohort_retention_engagement.sql](sql/07_cohort_retention_engagement.sql) — create weekly cohort retention and engagement tables.
 
 ## First BigQuery exercise
 
@@ -136,3 +137,13 @@ Users and sessions are identified only by pseudonymous GA4 values. Live query re
 ## Purchase funnel
 
 After the event and user tables exist, run `sql/06_purchase_funnel.sql`. It creates `cohortiq.funnel_by_channel_device` with one row per first-touch device/source/medium segment. Each user is counted at most once at each step, and a step counts only when its event timestamp is strictly later than the previous step; events with tied timestamps are not treated as ordered. The funnel is user-level and can span sessions; attribution fields are first-touch values. The script asserts that counts do not increase at later steps.
+
+## Cohort retention and engagement
+
+After the user and session tables exist, run `sql/07_cohort_retention_engagement.sql`. It creates:
+
+- `cohortiq.weekly_cohort_retention` — users retained in each Monday-start cohort week.
+- `cohortiq.engagement_daily` — DAU, calendar-month MAU, DAU/MAU, sessions, and sessions per active user.
+- `cohortiq.engagement_summary` — dataset window, average engagement, sessions per user, purchasers, and time to first purchase.
+
+The cohort table expands each cohort through the latest observed week, with zero values for weeks where no users returned. Recent cohorts naturally have fewer observable weeks. DAU/MAU uses the same calendar-month MAU for every day in that month.
