@@ -66,6 +66,8 @@ They also select only the GA4 fields needed for the exercise. Before running a q
 - [sql/07_cohort_retention_engagement.sql](sql/07_cohort_retention_engagement.sql) — create weekly cohort retention and engagement tables.
 - [sql/08_ltv_paths_churn.sql](sql/08_ltv_paths_churn.sql) — create channel value, purchase-path, and at-risk-user tables.
 - [docs/looker-studio.md](docs/looker-studio.md) — dashboard and publication setup.
+- [reports/insights_memo.template.md](reports/insights_memo.template.md) — report structure for measured findings and recommendations.
+- [docs/demo-walkthrough.md](docs/demo-walkthrough.md) — two-to-three-minute dashboard demo outline.
 
 ## First BigQuery exercise
 
@@ -159,3 +161,19 @@ Run `sql/08_ltv_paths_churn.sql` after the user and event tables exist. It creat
 - `cohortiq.churn_risk_users` — private list for a simple 28-day inactivity rule.
 
 Use [docs/looker-studio.md](docs/looker-studio.md) to build and publish the dashboard. The LTV metric is sample-window observed revenue per acquired user, not a predictive lifetime-value model. The churn table is an inactivity rule, not a predictive model.
+
+## Publishing and final deliverables
+
+The repository does not claim a live dashboard or measured findings until the BigQuery tables have been run and reviewed.
+
+Before final publication:
+
+1. Run and verify the funnel, retention, engagement, and channel tables.
+2. Build and test the Looker Studio report.
+3. Complete the memo with verified numbers and exactly three prioritized recommendations.
+4. Add the public Looker Studio URL here only after a private/incognito test.
+5. Record and add the 2–3 minute demo link.
+
+**Public dashboard URL:** Pending BigQuery execution and Looker Studio publication.
+
+**Demo video URL:** Pending dashboard completion.
